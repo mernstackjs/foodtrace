@@ -1,0 +1,49 @@
+{
+  "_format": "hh3-sol-build-info-1",
+  "id": "solc-0_8_39-f8b1917bf3a6ce75f0fa2d819a4865defcb3833a",
+  "solcVersion": "0.8.39",
+  "solcLongVersion": "0.8.39+commit.ce47f2c8",
+  "compilerType": "solc",
+  "toolVersions": {
+    "hardhat": "3.23.0"
+  },
+  "userSourceNameMap": {
+    "contracts/FoodTrace.sol": "project/contracts/FoodTrace.sol"
+  },
+  "input": {
+    "language": "Solidity",
+    "settings": {
+      "evmVersion": "osaka",
+      "optimizer": {
+        "enabled": true,
+        "runs": 200
+      },
+      "outputSelection": {
+        "*": {
+          "": [
+            "ast"
+          ],
+          "*": [
+            "abi",
+            "evm.bytecode.linkReferences",
+            "evm.bytecode.object",
+            "evm.bytecode.opcodes",
+            "evm.bytecode.sourceMap",
+            "evm.deployedBytecode.immutableReferences",
+            "evm.deployedBytecode.linkReferences",
+            "evm.deployedBytecode.object",
+            "evm.deployedBytecode.opcodes",
+            "evm.deployedBytecode.sourceMap",
+            "evm.methodIdentifiers"
+          ]
+        }
+      },
+      "remappings": []
+    },
+    "sources": {
+      "project/contracts/FoodTrace.sol": {
+        "content": " // SPDX-License-Identifier: MIT\npragma solidity ^0.8.39;\n\ncontract FoodTrace {\n\n    // 1. Roles\n    enum Role {\n        None,\n        Admin,\n        Producer,\n        Processor,\n        QualityInspector,\n        ColdStorage,\n        Transporter,\n        Retailer\n    }\n\n    mapping(address => Role) public roles;\n\n    // 2. Batch data\n    struct Batch {\n        string batchId;\n        string productName;\n        string origin;\n        address currentCustodian;\n        uint256 createdAt;\n        bool qualityChecked;\n        bool qualityApproved;\n        bool exists;\n    }\n\n    // 3. Supply chain history\n    struct Checkpoint {\n        string stage;\n        string details;\n        address actor;\n        uint256 timestamp;\n        int16 temperatureCelsius;\n        address recipient;\n    }\n\n    mapping(string => Batch) private batches;\n    mapping(string => Checkpoint[]) private histories;\n\n    // 4. Events\n    event RoleAssigned(address indexed user, Role role);\n\n    event BatchCreated(\n        string batchId,\n        address indexed producer\n    );\n\n    event CheckpointAdded(\n        string batchId,\n        string stage,\n        address indexed actor\n    );\n\n    event QualityCheckAdded(\n        string batchId,\n        bool approved,\n        address indexed inspector\n    );\n\n    event ColdStorageAdded(\n        string batchId,\n        int16 temperatureCelsius,\n        address indexed actor\n    );\n\n    event CustodyTransferred(\n        string batchId,\n        address indexed from,\n        address indexed to\n    );\n\n    // 5. Constructor\n    constructor() {\n        roles[msg.sender] = Role.Admin;\n    }\n\n    // 6. Permissions\n    modifier onlyRole(Role requiredRole) {\n        require(\n            roles[msg.sender] == requiredRole,\n            \"Wrong role\"\n        );\n        _;\n    }\n\n    modifier onlyCustodian(string memory batchId) {\n        require(batches[batchId].exists, \"Batch not found\");\n        require(\n            batches[batchId].currentCustodian == msg.sender,\n            \"Not current custodian\"\n        );\n        _;\n    }\n\n    // 7. Admin assigns roles\n    function assignRole(\n        address user,\n        Role role\n    ) external onlyRole(Role.Admin) {\n\n        require(user != address(0), \"Invalid address\");\n        require(\n            role != Role.None && role != Role.Admin,\n            \"Invalid role\"\n        );\n\n        roles[user] = role;\n\n        emit RoleAssigned(user, role);\n    }\n\n    // 8. Producer creates batch\n    function createBatch(\n        string calldata batchId,\n        string calldata productName,\n        string calldata origin\n    ) external onlyRole(Role.Producer) {\n\n        require(bytes(batchId).length > 0, \"Batch ID required\");\n        require(bytes(productName).length > 0, \"Name required\");\n        require(bytes(origin).length > 0, \"Origin required\");\n        require(!batches[batchId].exists, \"Batch already exists\");\n\n        batches[batchId] = Batch({\n            batchId: batchId,\n            productName: productName,\n            origin: origin,\n            currentCustodian: msg.sender,\n            createdAt: block.timestamp,\n            qualityChecked: false,\n            qualityApproved: false,\n            exists: true\n        });\n\n        _addCheckpoint(\n            batchId,\n            \"Production\",\n            \"Batch created\",\n            0,\n            address(0)\n        );\n\n        emit BatchCreated(batchId, msg.sender);\n    }\n\n    // 9. Add supply chain checkpoint\n    function addCheckpoint(\n        string calldata batchId,\n        string calldata stage,\n        string calldata details\n    ) external onlyCustodian(batchId) {\n\n        require(\n            roles[msg.sender] != Role.None &&\n            roles[msg.sender] != Role.Admin,\n            \"Not a supply chain actor\"\n        );\n\n        require(bytes(stage).length > 0, \"Stage required\");\n\n        _addCheckpoint(\n            batchId,\n            stage,\n            details,\n            0,\n            address(0)\n        );\n    }\n\n    // 10. Quality check\n    function addQualityCheck(\n        string calldata batchId,\n        bool approved,\n        string calldata details\n    )\n        external\n        onlyRole(Role.QualityInspector)\n        onlyCustodian(batchId)\n    {\n        Batch storage batch = batches[batchId];\n\n        batch.qualityChecked = true;\n        batch.qualityApproved = approved;\n\n        _addCheckpoint(\n            batchId,\n            approved ? \"Quality Approved\" : \"Quality Rejected\",\n            details,\n            0,\n            address(0)\n        );\n\n        emit QualityCheckAdded(\n            batchId,\n            approved,\n            msg.sender\n        );\n    }\n\n    // 11. Cold storage\n    function addColdStorage(\n        string calldata batchId,\n        string calldata location,\n        int16 temperatureCelsius\n    )\n        external\n        onlyRole(Role.ColdStorage)\n        onlyCustodian(batchId)\n    {\n        require(bytes(location).length > 0, \"Location required\");\n\n        _addCheckpoint(\n            batchId,\n            \"Cold Storage\",\n            location,\n            temperatureCelsius,\n            address(0)\n        );\n\n        emit ColdStorageAdded(\n            batchId,\n            temperatureCelsius,\n            msg.sender\n        );\n    }\n\n    // 12. Transfer batch to next actor\n    function transferCustody(\n        string calldata batchId,\n        address newCustodian\n    ) external onlyCustodian(batchId) {\n\n        Role nextRole = roles[newCustodian];\n\n        require(\n            nextRole != Role.None && nextRole != Role.Admin,\n            \"Recipient has no valid role\"\n        );\n        require(newCustodian != msg.sender, \"Same custodian\");\n\n        // Retailer must receive an approved batch.\n        if (nextRole == Role.Retailer) {\n            require(\n                batches[batchId].qualityChecked &&\n                batches[batchId].qualityApproved,\n                \"Quality approval required\"\n            );\n        }\n\n        batches[batchId].currentCustodian = newCustodian;\n\n        _addCheckpoint(\n            batchId,\n            \"Transfer\",\n            \"Custody transferred\",\n            0,\n            newCustodian\n        );\n\n        emit CustodyTransferred(\n            batchId,\n            msg.sender,\n            newCustodian\n        );\n    }\n\n    // 13. Read batch information\n    function getBatch(\n        string calldata batchId\n    ) external view returns (Batch memory) {\n\n        require(batches[batchId].exists, \"Batch not found\");\n\n        return batches[batchId];\n    }\n\n    // 14. Read complete history\n    function getHistory(\n        string calldata batchId\n    ) external view returns (Checkpoint[] memory) {\n\n        require(batches[batchId].exists, \"Batch not found\");\n\n        return histories[batchId];\n    }\n\n    // Internal helper\n    function _addCheckpoint(\n        string memory batchId,\n        string memory stage,\n        string memory details,\n        int16 temperatureCelsius,\n        address recipient\n    ) private {\n\n        histories[batchId].push(\n            Checkpoint({\n                stage: stage,\n                details: details,\n                actor: msg.sender,\n                timestamp: block.timestamp,\n                temperatureCelsius: temperatureCelsius,\n                recipient: recipient\n            })\n        );\n\n        emit CheckpointAdded(\n            batchId,\n            stage,\n            msg.sender\n        );\n    }\n}\n"
+      }
+    }
+  }
+}

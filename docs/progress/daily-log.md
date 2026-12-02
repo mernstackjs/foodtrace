@@ -43,23 +43,35 @@ Jag skriver kort och enkelt.
 
 **Vad gjorde jag idag?**
 
+- Jag kopplade min backend till blockchain med Viem.
+- Jag skapade ett API för att läsa data från smart contractet.
+- Jag testade att backend kunde ansluta till blockchain.
+- Jag skapade en testprodukt som heter Chicken Breast.
+- Jag sparade produktens resa på blockchain.
+- Jag kunde läsa produktens information och 11 händelser via mitt API.
+
 -
 
 **Vad fungerade bra?**
 
--
+- Backend och blockchain fungerade tillsammans.
+- Jag kunde läsa produktens historik med mitt API.
 
 **Hade jag något problem?**
 
--
+- Först fungerade inte anslutningen eftersom en variabel saknades i min .env-fil.
+- Jag hittade felet och löste problemet.
 
 **Vad ska jag göra nästa gång?**
 
--
+- Jag ska börja med frontend i React.
+- Jag ska visa produktens historia på en webbsida.
+- Jag ska skapa en QR-kod för kunden.
 
 **GitHub-commit eller bild (om jag har):**
 
--
+- Jag gjorde arbetet den 1 december men pushade koden till GitHub den 2 december.
+- Commit: feat: connect backend to blockchain and add demo data
 
 ---
 

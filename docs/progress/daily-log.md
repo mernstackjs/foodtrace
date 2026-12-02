@@ -34,7 +34,8 @@ Jag skriver kort och enkelt.
 
 **GitHub-commit eller bild (om jag har):**
 
--
+-  <img width="812" height="535" alt="Screenshot 2026-11-30 at 13 45 39" src="https://github.com/user-attachments/assets/60ad2037-b4a2-4d8c-bbfa-7c0222621d53" />
+
 
 ---
 

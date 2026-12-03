@@ -2,12 +2,17 @@
 import { Router } from "express";
 import { randomBytes } from "node:crypto";
 import { Schema, model } from "mongoose";
-import { getAddress, isAddress } from "viem";
+import { getAddress, isAddress, isHex } from "viem";
+import jwt from "jsonwebtoken";
 
 import { getBlockchainClient } from "../config/blockchain.js";
 import foodTraceAbi from "../abi/foodtraceAbi.json" with { type: "json" };
 
 const router = Router();
+
+
+
+
 
 
 const challengeSchema = new Schema({
@@ -37,6 +42,161 @@ export const WalletChallenge = model(
     "WalletChallenge",
     challengeSchema
 );
+
+
+
+const ROLE_NAMES = [
+    "None",
+    "Admin",
+    "Producer",
+    "Processor",
+    "QualityInspector",
+    "ColdStorage",
+    "Transporter",
+    "Retailer",
+];
+
+
+router.post("/verify", async (req, res) => {
+    try {
+        const { walletAddress, signature } = req.body ?? {};
+
+        // 1. Validate input
+        if (
+            typeof walletAddress !== "string" ||
+            !isAddress(walletAddress)
+        ) {
+            return res.status(400).json({
+                error: "Valid wallet address is required",
+            });
+        }
+
+        if (
+            typeof signature !== "string" ||
+            !isHex(signature) ||
+            signature.length > 4098
+        ) {
+            return res.status(400).json({
+                error: "Valid signature is required",
+            });
+        }
+
+        const address = getAddress(walletAddress);
+        const normalizedAddress = address.toLowerCase();
+
+        // 2. Find an active challenge in MongoDB
+        const challenge = await WalletChallenge.findOne({
+            walletAddress: normalizedAddress,
+            expiresAt: { $gt: new Date() },
+        }).lean();
+
+        if (!challenge) {
+            return res.status(401).json({
+                error: "Challenge expired or not found",
+            });
+        }
+
+        const client = getBlockchainClient();
+
+        // 3. Verify that wallet signed the saved message
+        let isValidSignature = false;
+
+        try {
+            isValidSignature = await client.verifyMessage({
+                address,
+                message: challenge.message,
+                signature,
+            });
+        } catch {
+            return res.status(401).json({
+                error: "Invalid wallet signature",
+            });
+        }
+
+        if (!isValidSignature) {
+            return res.status(401).json({
+                error: "Invalid wallet signature",
+            });
+        }
+
+        // 4. Check the current blockchain role
+        const contractAddress =
+            process.env.FOODTRACE_CONTRACT_ADDRESS;
+
+        if (!contractAddress || !isAddress(contractAddress)) {
+            return res.status(500).json({
+                error: "Blockchain contract is not configured",
+            });
+        }
+
+        const role = await client.readContract({
+            address: contractAddress,
+            abi: foodTraceAbi,
+            functionName: "roles",
+            args: [address],
+        });
+
+        const roleId = Number(role);
+
+        if (roleId === 0 || !ROLE_NAMES[roleId]) {
+            return res.status(403).json({
+                error: "Wallet has no valid FoodTrace role",
+            });
+        }
+        const jwtSecret = process.env.JWT_SECRET;
+
+        if (!jwtSecret || Buffer.byteLength(jwtSecret, "utf8") < 32) {
+            return res.status(503).json({
+                error: "JWT authentication is not configured",
+            });
+        }
+
+        // 5. Atomically consume the challenge.
+        // Only one request can successfully use this nonce.
+        const consumedChallenge =
+            await WalletChallenge.findOneAndDelete({
+                walletAddress: normalizedAddress,
+                message: challenge.message,
+                expiresAt: { $gt: new Date() },
+            });
+
+        if (!consumedChallenge) {
+            return res.status(401).json({
+                error: "Challenge already used or expired",
+            });
+        }
+
+        const accessToken = jwt.sign(
+            {},
+            jwtSecret,
+            {
+                algorithm: "HS256",
+                subject: normalizedAddress,
+                issuer: "foodtrace-api",
+                audience: "foodtrace-app",
+                expiresIn: "15m",
+            }
+        );
+
+        // 6. Signature verified successfully
+        res.set("Cache-Control", "no-store");
+
+        return res.status(200).json({
+            verified: true,
+            walletAddress: address,
+            roleId,
+            roleName: ROLE_NAMES[roleId],
+            accessToken,
+            message: "Wallet signature verified successfully",
+        });
+    } catch (error) {
+        console.error("Wallet verification error:", error);
+
+        return res.status(503).json({
+            error: "Wallet verification service unavailable",
+        });
+    }
+});
 
 
 router.post("/challenge", async (req, res) => {

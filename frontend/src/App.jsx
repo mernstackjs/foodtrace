@@ -1,6 +1,9 @@
 import { useState } from "react";
-import { Routes, Route, Link } from "react-router"
+import { Routes, Route, Link, Navigate } from "react-router"
 import LoginPage from "./pages/LoginPage";
+import ProtectedRoute from "./components/ProtectedRoute";
+import Dashboard from "./pages/Dashboard";
+import { useAuth } from "./context/AuthContext.jsx";
 function HomePage() {
   return (
     <main className="mx-auto max-w-4xl px-6 py-20
@@ -27,10 +30,71 @@ function HomePage() {
 }
 
 export default function App() {
+  const { isAuthenticated } = useAuth();
+
+
+  const ALL_ROLES = [
+    "Admin",
+    "Producer",
+    "Processor",
+    "QualityInspector",
+    "ColdStorage",
+    "Transporter",
+    "Retailer",
+  ];
+
+
   return (
-    <Routes>
-      <Route path="/" element={<HomePage />} />
-      <Route path="/login" element={<LoginPage />} />
-    </Routes>
+    <>
+      <header className="border-b bg-white">
+        <nav className="mx-auto flex max-w-6xl
+                        items-center justify-between px-6 py-5">
+          <Link
+            to="/"
+            className="text-xl font-bold text-emerald-700"
+          >
+            FoodTrace
+          </Link>
+
+          <Link
+            to={isAuthenticated ? "/dashboard" : "/login"}
+            className="font-medium text-emerald-700"
+          >
+            {isAuthenticated ? "Dashboard" : "Sign In"}
+          </Link>
+        </nav>
+      </header>
+      <Routes>
+
+        <Route path="/" element={<HomePage />} />
+        <Route path="/login" element={<LoginPage />} />
+
+        <Route
+          path="/dashboard"
+          element={
+            <ProtectedRoute allowedRoles={ALL_ROLES}>
+              <Dashboard />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/access-denied"
+          element={
+            <main className="p-10 text-center">
+              <h1 className="text-3xl font-bold">
+                Access Denied
+              </h1>
+            </main>
+          }
+        />
+
+        <Route
+          path="*"
+          element={<Navigate to="/" replace />}
+        />
+      </Routes>
+    </>
+
   );
 }

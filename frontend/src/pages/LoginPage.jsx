@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "../context/AuthContext.jsx";
+import { useNavigate } from "react-router";
 const HARDHAT_CHAIN_ID = "0x7a69"; // 31337
 
 function stringToHex(value) {
@@ -17,6 +18,8 @@ export default function LoginPage() {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
     const { profile, signIn, signOut } = useAuth();
+
+    const navigate = useNavigate();
 
     useEffect(() => {
         const provider = window.ethereum;
@@ -172,6 +175,7 @@ export default function LoginPage() {
             }
 
             signIn(login.accessToken, user);
+            navigate("/dashboard", { replace: true });
         } catch (err) {
             setError(
                 err.code === 4001

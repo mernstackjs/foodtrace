@@ -46,7 +46,7 @@ export default function LoginPage() {
     async function handleLogin() {
         setLoading(true);
         setError("");
-        signIn(login.accessToken, user)
+        signOut();
 
         try {
             const provider = window.ethereum;
@@ -171,7 +171,7 @@ export default function LoginPage() {
                 );
             }
 
-            setProfile(user);
+            signIn(login.accessToken, user);
         } catch (err) {
             setError(
                 err.code === 4001

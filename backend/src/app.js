@@ -7,10 +7,12 @@ import authRoutes from "./routes/authRoutes.js";
 import producerRoutes from "./routes/producerRoutes.js";
 import custodyRoutes from "./routes/custodyRoutes.js";
 import processorRoutes from "./routes/processorRoutes.js";
+import qualityRoutes from "./routes/qualityRoutes.js";
 const app = express()
 
 app.use(express.json())
 app.use(express.urlencoded({ extended: false }))
+app.use("/api/quality", qualityRoutes);
 app.use("/api/processor", processorRoutes);
 app.use("/api/custody", custodyRoutes);
 app.use("/api/producer", producerRoutes);

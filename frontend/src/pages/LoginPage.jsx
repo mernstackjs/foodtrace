@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-
+import { useAuth } from "../context/AuthContext.jsx";
 const HARDHAT_CHAIN_ID = "0x7a69"; // 31337
 
 function stringToHex(value) {
@@ -16,7 +16,7 @@ function stringToHex(value) {
 export default function LoginPage() {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
-    const [profile, setProfile] = useState(null);
+    const { profile, signIn, signOut } = useAuth();
 
     useEffect(() => {
         const provider = window.ethereum;
@@ -24,7 +24,7 @@ export default function LoginPage() {
         if (!provider?.on) return;
 
         const clearSession = () => {
-            setProfile(null);
+            signOut()
             setError("Wallet changed. Please sign in again.");
         };
 
@@ -41,12 +41,12 @@ export default function LoginPage() {
                 clearSession
             );
         };
-    }, []);
+    }, [signOut]);
 
     async function handleLogin() {
         setLoading(true);
         setError("");
-        setProfile(null);
+        signIn(login.accessToken, user)
 
         try {
             const provider = window.ethereum;
@@ -240,7 +240,7 @@ export default function LoginPage() {
                         </div>
 
                         <button
-                            onClick={() => setProfile(null)}
+                            onClick={signOut}
                             className="w-full rounded-xl border
                          border-slate-300 px-5 py-3
                          font-medium hover:bg-slate-50"

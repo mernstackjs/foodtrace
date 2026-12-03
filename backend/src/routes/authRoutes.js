@@ -191,12 +191,15 @@ router.post("/verify", async (req, res) => {
         res.set("Cache-Control", "no-store");
 
         return res.status(200).json({
+            authenticated: true,
             verified: true,
             walletAddress: address,
             roleId,
             roleName: ROLE_NAMES[roleId],
             accessToken,
             message: "Wallet signature verified successfully",
+            tokenType: "Bearer",
+            expiresIn: 900,
         });
     } catch (error) {
         console.error("Wallet verification error:", error);

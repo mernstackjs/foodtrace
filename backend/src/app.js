@@ -10,10 +10,12 @@ import processorRoutes from "./routes/processorRoutes.js";
 import qualityRoutes from "./routes/qualityRoutes.js";
 import storageRoutes from "./routes/storageRoutes.js";
 import transportRoutes from "./routes/transportRoutes.js";
+import retailerRoutes from "./routes/retailerRoutes.js";
 const app = express()
 
 app.use(express.json())
 app.use(express.urlencoded({ extended: false }))
+app.use("/api/retailer", retailerRoutes);
 app.use("/api/transport", transportRoutes);
 app.use("/api/storage", storageRoutes);
 app.use("/api/quality", qualityRoutes);

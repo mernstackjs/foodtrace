@@ -3,12 +3,13 @@ import { model, Schema } from 'mongoose'
 import { isAddress } from "viem";
 import { getBlockchainClient } from "./config/blockchain.js";
 import foodTraceAbi from "./abi/foodtraceAbi.json" with { type: "json" };
+import authRoutes from "./routes/authRoutes.js";
 const app = express()
 
 app.use(express.json())
 app.use(express.urlencoded({ extended: false }))
 
-
+app.use("/api/auth", authRoutes);
 
 
 const ROLE_NAMES = [

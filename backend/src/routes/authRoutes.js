@@ -4,6 +4,7 @@ import { randomBytes } from "node:crypto";
 import { Schema, model } from "mongoose";
 import { getAddress, isAddress, isHex } from "viem";
 import { requireAuth } from "../middleware/requireAuth.js";
+import { requireRole } from "../middleware/requireRole.js";
 import jwt from "jsonwebtoken";
 
 
@@ -304,4 +305,18 @@ router.post("/challenge", async (req, res) => {
     }
 });
 
+router.get(
+    "/producer-only",
+    requireAuth,
+    requireRole("Producer"),
+    (req, res) => {
+        res.set("Cache-Control", "no-store");
+
+        return res.status(200).json({
+            authorized: true,
+            walletAddress: req.auth.walletAddress,
+            role: req.auth.roleName,
+        });
+    }
+);
 export default router;

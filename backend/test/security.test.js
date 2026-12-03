@@ -153,6 +153,10 @@ test("FoodTrace Backend Security", async (t) => {
         assert.equal(profile.status, 200);
         assert.equal(profile.data.authenticated, true);
 
+        assert.equal(profile.data.roleId, 1);
+        assert.equal(profile.data.roleName, "Admin");
+        assert.equal(profile.data.hasRole, true);
+
         // 5. Admin cannot access Producer-only API
         const forbidden = await request(
             "/api/auth/producer-only",

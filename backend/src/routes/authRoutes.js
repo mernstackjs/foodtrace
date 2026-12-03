@@ -56,13 +56,57 @@ const ROLE_NAMES = [
 
 
 
-router.get("/me", requireAuth, (req, res) => {
-    res.set("Cache-Control", "no-store");
+router.get("/me", requireAuth, async (req, res) => {
 
-    return res.status(200).json({
-        authenticated: true,
-        walletAddress: req.auth.walletAddress,
-    });
+    try {
+        const walletAddress = getAddress(
+            req.auth.walletAddress
+        );
+
+        const contractAddress =
+            process.env.FOODTRACE_CONTRACT_ADDRESS;
+
+        if (
+            !contractAddress ||
+            !isAddress(contractAddress)
+        ) {
+            return res.status(503).json({
+                error: "Blockchain contract is not configured",
+            });
+        }
+
+        // Read the current user role from blockchain
+        const client = getBlockchainClient();
+
+        const role = await client.readContract({
+            address: getAddress(contractAddress),
+            abi: foodTraceAbi,
+            functionName: "roles",
+            args: [walletAddress],
+        });
+
+        const roleId = Number(role);
+        const roleName = ROLE_NAMES[roleId] ?? "Unknown";
+
+        res.set("Cache-Control", "no-store");
+
+        return res.status(200).json({
+            authenticated: true,
+            walletAddress,
+            roleId,
+            roleName,
+            hasRole: roleId > 0 && roleId < ROLE_NAMES.length,
+        });
+
+    } catch (error) {
+        console.error("Failed to load user profile:", error);
+
+        return res.status(503).json({
+            error: "Unable to load user profile",
+        });
+
+    }
+
 });
 
 

@@ -6,10 +6,12 @@ import foodTraceAbi from "./abi/foodtraceAbi.json" with { type: "json" };
 import authRoutes from "./routes/authRoutes.js";
 import producerRoutes from "./routes/producerRoutes.js";
 import custodyRoutes from "./routes/custodyRoutes.js";
+import processorRoutes from "./routes/processorRoutes.js";
 const app = express()
 
 app.use(express.json())
 app.use(express.urlencoded({ extended: false }))
+app.use("/api/processor", processorRoutes);
 app.use("/api/custody", custodyRoutes);
 app.use("/api/producer", producerRoutes);
 app.use("/api/auth", authRoutes);

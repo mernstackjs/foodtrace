@@ -11,10 +11,12 @@ import qualityRoutes from "./routes/qualityRoutes.js";
 import storageRoutes from "./routes/storageRoutes.js";
 import transportRoutes from "./routes/transportRoutes.js";
 import retailerRoutes from "./routes/retailerRoutes.js";
+import adminRoutes from "./routes/adminRoutes.js";
 const app = express()
 
 app.use(express.json())
 app.use(express.urlencoded({ extended: false }))
+app.use("/api/admin", adminRoutes);
 app.use("/api/retailer", retailerRoutes);
 app.use("/api/transport", transportRoutes);
 app.use("/api/storage", storageRoutes);

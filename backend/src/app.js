@@ -9,6 +9,72 @@ app.use(express.json())
 app.use(express.urlencoded({ extended: false }))
 
 
+
+
+const ROLE_NAMES = [
+    "None",
+    "Admin",
+    "Producer",
+    "Processor",
+    "QualityInspector",
+    "ColdStorage",
+    "Transporter",
+    "Retailer",
+];
+
+app.get("/api/roles/:walletAddress", async (req, res) => {
+    try {
+        const { walletAddress } = req.params;
+
+        // 1. Validate wallet address
+        if (!isAddress(walletAddress)) {
+            return res.status(400).json({
+                error: "Invalid wallet address",
+            });
+        }
+
+        // 2. Get FoodTrace contract address
+        const contractAddress =
+            process.env.FOODTRACE_CONTRACT_ADDRESS;
+
+        if (!contractAddress || !isAddress(contractAddress)) {
+            return res.status(500).json({
+                error: "Contract is not configured",
+            });
+        }
+
+        // 3. Connect to blockchain
+        const client = getBlockchainClient();
+
+        // 4. Read role directly from smart contract
+        const role = await client.readContract({
+            address: contractAddress,
+            abi: foodTraceAbi,
+            functionName: "roles",
+            args: [walletAddress],
+        });
+
+        const roleId = Number(role);
+        const roleName = ROLE_NAMES[roleId];
+
+        // 5. Return blockchain role
+        return res.status(200).json({
+            walletAddress,
+            roleId,
+            roleName,
+            hasRole: roleId !== 0,
+        });
+    } catch (error) {
+        console.error("Failed to read wallet role:", error);
+
+        return res.status(503).json({
+            error: "Unable to read blockchain role",
+        });
+    }
+});
+
+
+
 app.get("/api/blockchain/status", async (_req, res) => {
     try {
         const address = process.env.FOODTRACE_CONTRACT_ADDRESS;

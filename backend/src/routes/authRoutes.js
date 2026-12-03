@@ -3,17 +3,14 @@ import { Router } from "express";
 import { randomBytes } from "node:crypto";
 import { Schema, model } from "mongoose";
 import { getAddress, isAddress, isHex } from "viem";
+import { requireAuth } from "../middleware/requireAuth.js";
 import jwt from "jsonwebtoken";
+
 
 import { getBlockchainClient } from "../config/blockchain.js";
 import foodTraceAbi from "../abi/foodtraceAbi.json" with { type: "json" };
 
 const router = Router();
-
-
-
-
-
 
 const challengeSchema = new Schema({
     walletAddress: {
@@ -55,6 +52,17 @@ const ROLE_NAMES = [
     "Transporter",
     "Retailer",
 ];
+
+
+
+router.get("/me", requireAuth, (req, res) => {
+    res.set("Cache-Control", "no-store");
+
+    return res.status(200).json({
+        authenticated: true,
+        walletAddress: req.auth.walletAddress,
+    });
+});
 
 
 router.post("/verify", async (req, res) => {

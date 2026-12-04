@@ -1,6 +1,7 @@
 import { useAuth } from "../context/AuthContext.jsx";
 import CreateBatchForm from "../features/CreateBatchForm.jsx";
 import TransferCustodyForm from "../features/TransferCustodyForm.jsx";
+import ProcessingCheckpointForm from "../features/ProcessingCheckpointForm.jsx";
 const ROLE_DASHBOARDS = {
     Admin: {
         title: "Admin Dashboard",
@@ -226,6 +227,7 @@ export default function Dashboard() {
             </section>
             {roleName === "Producer" && <CreateBatchForm />}
             {roleName === "Producer" && <TransferCustodyForm />}
+            {roleName === "Processor" && <ProcessingCheckpointForm />}
         </main>
     );
 }

@@ -1,5 +1,5 @@
 import { useAuth } from "../context/AuthContext.jsx";
-
+import CreateBatchForm from "../features/CreateBatchForm.jsx";
 const ROLE_DASHBOARDS = {
     Admin: {
         title: "Admin Dashboard",
@@ -223,6 +223,7 @@ export default function Dashboard() {
                     ))}
                 </div>
             </section>
+            {roleName === "Producer" && <CreateBatchForm />}
         </main>
     );
 }

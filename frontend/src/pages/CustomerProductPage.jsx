@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router";
+import ProductHistoryTimeline from "../components/ProductHistoryTimeline.jsx";
 
 export default function CustomerProductPage() {
     const { batchId } = useParams();
@@ -138,6 +139,7 @@ export default function CustomerProductPage() {
                     </p>
                 </section>
             )}
+            <ProductHistoryTimeline history={data.history} />
         </main>
     );
 }

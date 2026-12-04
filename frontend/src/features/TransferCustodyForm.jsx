@@ -3,6 +3,17 @@ import { useAuth } from "../context/AuthContext.jsx";
 
 const CHAIN_ID = 31337;
 
+
+export const CUSTODY_ROLES = [
+    "Producer",
+    "Processor",
+    "QualityInspector",
+    "ColdStorage",
+    "Transporter",
+    "Retailer",
+];
+
+
 async function waitForReceipt(provider, hash) {
     for (let attempt = 0; attempt < 40; attempt++) {
         const receipt = await provider.request({
@@ -45,8 +56,8 @@ export default function TransferCustodyForm() {
                 throw new Error("MetaMask is not available");
             }
 
-            if (!accessToken || profile?.roleName !== "Producer") {
-                throw new Error("Producer login required");
+            if (!accessToken || !CUSTODY_ROLES.includes(profile?.roleName)) {
+                throw new Error("Supply chain actor authentication required");
             }
 
             const chainId = await provider.request({

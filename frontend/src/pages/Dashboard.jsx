@@ -6,6 +6,7 @@ import QualityInspectionForm from "../features/QualityInspectionForm.jsx";
 import ColdStorageForm from "../features/ColdStorageForm.jsx";
 import TransportCheckpointForm from "../features/TransportCheckpointForm.jsx";
 import RetailerReceiptForm from "../features/RetailerReceiptForm.jsx";
+import CustomerQRCode from "../features/CustomerQRCode.jsx";
 const ROLE_DASHBOARDS = {
     Admin: {
         title: "Admin Dashboard",
@@ -244,6 +245,10 @@ export default function Dashboard() {
             )}
             {roleName === "Retailer" && (
                 <RetailerReceiptForm />
+            )}
+
+            {roleName === "Retailer" && (
+                <CustomerQRCode />
             )}
         </main>
     );

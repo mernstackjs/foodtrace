@@ -4,6 +4,7 @@ import LoginPage from "./pages/LoginPage";
 import ProtectedRoute from "./components/ProtectedRoute";
 import Dashboard from "./pages/Dashboard";
 import { useAuth } from "./context/AuthContext.jsx";
+import CustomerProductPage from "./pages/CustomerProductPage.jsx";
 function HomePage() {
   return (
     <main className="mx-auto max-w-4xl px-6 py-20
@@ -76,6 +77,11 @@ export default function App() {
               <Dashboard />
             </ProtectedRoute>
           }
+        />
+
+        <Route
+          path="/product/:batchId"
+          element={<CustomerProductPage />}
         />
 
         <Route

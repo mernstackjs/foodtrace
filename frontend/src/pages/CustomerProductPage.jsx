@@ -139,7 +139,9 @@ export default function CustomerProductPage() {
                     </p>
                 </section>
             )}
-            <ProductHistoryTimeline history={data.history} />
+            {data && (
+                <ProductHistoryTimeline history={data.history} />
+            )}
         </main>
     );
 }

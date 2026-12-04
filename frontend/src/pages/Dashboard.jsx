@@ -104,19 +104,33 @@ const ROLE_DASHBOARDS = {
     },
 
     Retailer: {
-        title: "Retailer Dashboard",
-        description: "Manage food received at your store.",
+        title: "Product History",
+        description: "View complete food traceability history.",
         features: [
             {
                 title: "Receive Batch",
                 description: "Confirm batch receipt at the store.",
             },
+
             {
-                title: "Product History",
-                description: "View complete food traceability history.",
+                title: "Customer QR Code",
+                description: "Generate a QR Code for customers to view product history.",
             },
         ],
     },
+};
+
+
+const FEATURE_TARGETS = {
+    "Assign Roles": "assign-roles",
+    "Create Batch": "create-batch",
+    "Transfer Custody": "transfer-custody",
+    "Processing Checkpoint": "processing",
+    "Quality Inspection": "quality",
+    "Record Temperature": "temperature",
+    "Transport Checkpoint": "transport",
+    "Receive Batch": "receive-batch",
+    "Customer QR Code": "customer-qr",
 };
 
 export default function Dashboard() {
@@ -211,48 +225,81 @@ export default function Dashboard() {
 
                 <div className="mt-6 grid gap-5
                         md:grid-cols-2 lg:grid-cols-3">
-                    {dashboard.features.map((feature) => (
-                        <article
-                            key={feature.title}
-                            className="rounded-xl border
+                    {dashboard.features.map((feature) => {
+                        const target = FEATURE_TARGETS[feature.title];
+                        return (
+                            <article
+                                key={feature.title}
+                                className="rounded-xl border
                          border-slate-200 bg-white
                          p-6 shadow-sm"
-                        >
-                            <h3 className="text-lg font-semibold
+                            >
+                                <h3 className="text-lg font-semibold
                              text-emerald-800">
-                                {feature.title}
-                            </h3>
+                                    {feature.title}
+                                </h3>
 
-                            <p className="mt-3 text-sm leading-6
+                                <p className="mt-3 text-sm leading-6
                             text-slate-500">
-                                {feature.description}
-                            </p>
-                        </article>
-                    ))}
+                                    {feature.description}
+                                </p>
+
+                                {target ? (
+                                    <a
+                                        href={`#${target}`}
+                                        className="mt-6 inline-flex rounded-lg
+                     bg-emerald-700 px-4 py-2
+                     text-sm font-medium text-white
+                     hover:bg-emerald-800"
+                                    >
+                                        Open Feature ↓
+                                    </a>
+                                ) : (
+                                    <p className="mt-6 text-xs text-slate-400">
+                                        Not available in dashboard yet
+                                    </p>
+                                )}
+                            </article>
+                        )
+                    })}
                 </div>
             </section>
-            {roleName === "Producer" && <CreateBatchForm />}
-            {CUSTODY_ROLES.includes(roleName) && <TransferCustodyForm />}
-            {roleName === "Processor" && <ProcessingCheckpointForm />}
+            {roleName === "Producer" && (<div id="create-batch" className="scroll-mt-24"><CreateBatchForm /> </div>)}
+            {CUSTODY_ROLES.includes(roleName) && (<div id="transfer-custody" className="scroll-mt-24"> <TransferCustodyForm /> </div>)}
+
+            {roleName === "Processor" && (
+                <div id="processing" className="scroll-mt-24"> <ProcessingCheckpointForm /> </div>)}
 
             {roleName === "QualityInspector" && (
-                <QualityInspectionForm />
+
+                <div id="quality" className="scroll-mt-24">
+                    <QualityInspectionForm /></div>
             )}
             {roleName === "ColdStorage" && (
-                <ColdStorageForm />
+                <div id="temperature" className="scroll-mt-24">
+                    <ColdStorageForm />
+                </div>
             )}
             {roleName === "Transporter" && (
-                <TransportCheckpointForm />
+                <div id="transport" className="scroll-mt-24">
+                    <TransportCheckpointForm />
+                </div>
             )}
             {roleName === "Retailer" && (
-                <RetailerReceiptForm />
+                <div id="receive-batch" className="scroll-mt-24">
+                    <RetailerReceiptForm />
+                </div>
             )}
 
             {roleName === "Retailer" && (
-                <CustomerQRCode />
+                <div id="customer-qr" className="scroll-mt-24">
+                    <CustomerQRCode />
+                </div>
             )}
             {roleName === "Admin" && (
-                <AdminRoleForm />
+                <div id="assign-roles" className="scroll-mt-24">
+                    <AdminRoleForm />
+                </div>
             )}
         </main>
     );

@@ -4,6 +4,7 @@ import TransferCustodyForm, { CUSTODY_ROLES } from "../features/TransferCustodyF
 import ProcessingCheckpointForm from "../features/ProcessingCheckpointForm.jsx";
 import QualityInspectionForm from "../features/QualityInspectionForm.jsx";
 import ColdStorageForm from "../features/ColdStorageForm.jsx";
+import TransportCheckpointForm from "../features/TransportCheckpointForm.jsx";
 const ROLE_DASHBOARDS = {
     Admin: {
         title: "Admin Dashboard",
@@ -236,6 +237,9 @@ export default function Dashboard() {
             )}
             {roleName === "ColdStorage" && (
                 <ColdStorageForm />
+            )}
+            {roleName === "Transporter" && (
+                <TransportCheckpointForm />
             )}
         </main>
     );

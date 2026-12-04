@@ -5,6 +5,7 @@ import ProcessingCheckpointForm from "../features/ProcessingCheckpointForm.jsx";
 import QualityInspectionForm from "../features/QualityInspectionForm.jsx";
 import ColdStorageForm from "../features/ColdStorageForm.jsx";
 import TransportCheckpointForm from "../features/TransportCheckpointForm.jsx";
+import RetailerReceiptForm from "../features/RetailerReceiptForm.jsx";
 const ROLE_DASHBOARDS = {
     Admin: {
         title: "Admin Dashboard",
@@ -240,6 +241,9 @@ export default function Dashboard() {
             )}
             {roleName === "Transporter" && (
                 <TransportCheckpointForm />
+            )}
+            {roleName === "Retailer" && (
+                <RetailerReceiptForm />
             )}
         </main>
     );

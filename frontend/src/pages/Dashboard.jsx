@@ -2,6 +2,7 @@ import { useAuth } from "../context/AuthContext.jsx";
 import CreateBatchForm from "../features/CreateBatchForm.jsx";
 import TransferCustodyForm, { CUSTODY_ROLES } from "../features/TransferCustodyForm.jsx";
 import ProcessingCheckpointForm from "../features/ProcessingCheckpointForm.jsx";
+import QualityInspectionForm from "../features/QualityInspectionForm.jsx";
 const ROLE_DASHBOARDS = {
     Admin: {
         title: "Admin Dashboard",
@@ -228,6 +229,10 @@ export default function Dashboard() {
             {roleName === "Producer" && <CreateBatchForm />}
             {CUSTODY_ROLES.includes(roleName) && <TransferCustodyForm />}
             {roleName === "Processor" && <ProcessingCheckpointForm />}
+
+            {roleName === "QualityInspector" && (
+                <QualityInspectionForm />
+            )}
         </main>
     );
 }
